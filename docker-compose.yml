@@ -1,20 +1,42 @@
-version: '3.8'
-
 services:
   backend:
-    build: .  
+    build: .
     ports:
       - "8000:8000"
     volumes:
       - .:/app
       - ./json:/app/json
       - ./dataset:/app/dataset
-    # depends_on:
-    #   - db skate_analysis
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=skate_analysis
+      - DB_USER=postgres
+      - DB_PASSWORD=1234
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_DB=skate_analysis
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=1234
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d skate_analysis"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   frontend:
-    build: ./frontend 
+    build: ./frontend
     ports:
       - "3000:80"
     depends_on:
       - backend
+
+volumes:
+  postgres_data:

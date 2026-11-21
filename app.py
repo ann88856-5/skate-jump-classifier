@@ -4,23 +4,33 @@ import torch
 import torch.nn as nn
 from fastapi import FastAPI, UploadFile, File
 from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pathlib import Path
 import shutil
 import psycopg
 import io
+import os
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 DATA_DIR = Path("dataset")
 CLASSES = ["Axel", "Flip", "Loop", "Lutz", "Salchow", "Toeloop"]
 
 DB_CONFIG = {
-    "dbname": "skate_analysis",
-    "user": "postgres",
-    "password": "1234",
-    "host": "localhost",
-    "port": 5432,
+    "dbname": os.getenv("DB_NAME", "skate_analysis"),
+    "user": os.getenv("DB_USER", "postgres"),
+    "password": os.getenv("DB_PASSWORD", "1234"),
+    "host": os.getenv("DB_HOST", "db"),
+    "port": int(os.getenv("DB_PORT", 5432)),
     "client_encoding": "UTF8",
 }
 
