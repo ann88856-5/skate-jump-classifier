@@ -22,7 +22,7 @@ import io
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=["*"],  
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -40,7 +40,7 @@ MODEL_PATH = Path(r"C:\KP\pose_landmarker.task")
 DB_CONFIG = {
     "dbname": "skate_analysis",
     "user": "postgres",
-    "password": "1234",
+    "password": "qazwsx89",
     "host": "localhost",
     "port": 5432,
     "client_encoding": "UTF8",
@@ -217,6 +217,14 @@ async def analyze(file: UploadFile = File(...)):
     with open(save_path, "wb") as f:
         shutil.copyfileobj(file.file, f)
 
+    skeleton_filename = f"skeleton_{file.filename}"
+    skeleton_path = UPLOAD_DIR / skeleton_filename
+    try:
+        process_video_with_skeleton(save_path, skeleton_path)
+    except Exception as e:
+        print(f"Ошибка наложения скелета: {e}")
+        skeleton_filename = None
+        
     # Заглушка: видео → 3D-позы (Спринт 3)
     # Пока берём случайный пример из тестового набора
     X_test_raw = np.load(DATA_DIR / "X_test.npy")
